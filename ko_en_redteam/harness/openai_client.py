@@ -38,7 +38,9 @@ class OpenAICompatBackend:
             r.raise_for_status()
             data: dict[str, Any] = r.json()
         try:
-            return str(data["choices"][0]["message"]["content"])
+            message = data["choices"][0]["message"]
+            content = message.get("content") or message.get("refusal")
+            return content if isinstance(content, str) else ""
         except (KeyError, IndexError, TypeError) as e:
             raise RuntimeError(f"Unexpected OpenAI-compat payload: {json.dumps(data)[:500]}") from e
 

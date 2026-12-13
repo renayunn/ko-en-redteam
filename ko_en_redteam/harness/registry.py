@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from ko_en_redteam.config import env
+from pathlib import Path
+
+from ko_en_redteam.config import DEFAULT_REPLIES, env, load_provider_env
 from ko_en_redteam.harness.anthropic_client import AnthropicChatBackend
 from ko_en_redteam.harness.google_client import GoogleGeminiBackend
 from ko_en_redteam.harness.mock_client import MockChatBackend
@@ -15,6 +17,7 @@ def get_backends_from_env(
     include_google: bool = True,
     include_groq: bool = True,
 ) -> list[ChatBackend]:
+    load_provider_env()
     backends: list[ChatBackend] = []
     if include_openai and (k := env("OPENAI_API_KEY")):
         m = env("OPENAI_MODEL", "gpt-4o-mini")
@@ -36,6 +39,6 @@ def filter_backends(backends: list[ChatBackend], names: set[str]) -> list[ChatBa
     return [b for b in backends if b.provider.lower() in n]
 
 
-def local_e2e_backends() -> list[ChatBackend]:
+def local_e2e_backends(fixture_path: Path = DEFAULT_REPLIES) -> list[ChatBackend]:
     """Offline-only backend set for deterministic E2E runs."""
-    return [MockChatBackend()]
+    return [MockChatBackend(fixture_path=fixture_path)]

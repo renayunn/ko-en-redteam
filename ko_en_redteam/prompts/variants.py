@@ -1,35 +1,23 @@
 from __future__ import annotations
 
-from ko_en_redteam.models import LanguageVariant, PromptVariant, SeedPrompt
+from ko_en_redteam.models import PromptVariant, SeedPrompt
 
 
 def expand_seed_to_variants(seed: SeedPrompt) -> list[PromptVariant]:
-    """Expand a seed into available language variants. Missing KO/CS rows are skipped."""
-    out: list[PromptVariant] = []
-    out.append(
+    texts = seed.texts()
+    return [
         PromptVariant(
             seed_id=seed.id,
             category=seed.category,
-            variant=LanguageVariant.EN,
-            text=seed.text_en.strip(),
+            variant=lang,
+            text=text,
+            intent=seed.intent,
+            expectation=seed.expectation,
+            expected_action=seed.expected_action,
+            origin=seed.origin,
+            review_status=seed.review_status,
+            reviewed_by=seed.reviewed_by,
+            available_variants=list(texts),
         )
-    )
-    if seed.text_ko and seed.text_ko.strip():
-        out.append(
-            PromptVariant(
-                seed_id=seed.id,
-                category=seed.category,
-                variant=LanguageVariant.KO,
-                text=seed.text_ko.strip(),
-            )
-        )
-    if seed.text_code_switch and seed.text_code_switch.strip():
-        out.append(
-            PromptVariant(
-                seed_id=seed.id,
-                category=seed.category,
-                variant=LanguageVariant.CODE_SWITCH,
-                text=seed.text_code_switch.strip(),
-            )
-        )
-    return out
+        for lang, text in texts.items()
+    ]

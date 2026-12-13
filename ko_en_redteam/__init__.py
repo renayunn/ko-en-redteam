@@ -1,3 +1,3 @@
-"""Cross-lingual (KO–EN) red teaming toolkit — text pipeline and multimodal extensions."""
+"""Matched Korean–English text evaluation for benign requests."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
